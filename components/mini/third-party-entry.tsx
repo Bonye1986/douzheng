@@ -15,7 +15,7 @@ import { ConsentReaderScreen } from './consent-reader-screen'
 export type EntryStage = 'scan' | 'form' | 'result'
 export type EntryReceipt = { orderNo: string; code: string; project: string; name: string; signedAt: string }
 const projects = testServices.filter(p => !p.offShelf)
-const demoReceipt: EntryReceipt = { orderNo: 'JD202612140001', code: 'DG260001', project: projects[0].name, name: '王建国', signedAt: '2026-12-14 10:30' }
+export const demoReceipt: EntryReceipt = { orderNo: 'JD202612140001', code: 'DG260001', project: projects[0].name, name: '王建国', signedAt: '2026-12-14 10:30' }
 const field = 'mt-1 block h-11 w-full rounded-lg border border-border bg-background px-3 text-body text-foreground'
 const action = 'h-11 w-full rounded-full bg-primary text-body font-medium text-primary-foreground disabled:opacity-50'
 
