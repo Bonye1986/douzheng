@@ -234,6 +234,15 @@ const screens = [
     node: <HomeFlow initialTab="me" />,
   },
   {
+    id: 'third-scan', title: '三方订单 · 扫样本编码', desc: '仅用于三方平台购买的采样盒。演示扫码或手动输入样本编码，识别项目后继续录入。', node: <MineScreen initialThirdParty="scan" />,
+  },
+  {
+    id: 'third-form', title: '三方订单 · 填写订单信息', desc: '选择购买平台、检测项目与受检人，填写订单号，阅读并签署检测知情同意书。', node: <MineScreen initialThirdParty="form" />,
+  },
+  {
+    id: 'third-result', title: '三方订单 · 待寄样详情', desc: '样本已绑定，展示购买平台、三方订单号和签署记录；不重复收款，售后回原购买平台处理。', node: <MineScreen initialThirdParty="result" />,
+  },
+  {
     id: '18-guest',
     title: '我的 · 未登录',
     desc: '未登录时显示默认头像与「登录 / 注册」按钮，订单角标、报告与优惠券数量隐藏；点击订单、报告、优惠券、领券中心及受检人管理 / 地址管理 / 授权与同意书 / 用药提醒 / 账号设置弹出登录提示；使用指南、关于我们、联系客服无需登录（可在画板内交互）',
@@ -661,6 +670,9 @@ const sectionPlan: { key: string; title: string; summary: string; ids: string[] 
     title: '我的',
     summary: '个人中心、我的报告与报告详情、我的优惠券与领券中心',
     ids: ['18', '18-guest', '18-login', '20', '21', '21-share', '22', '23'],
+  },
+  {
+    key: 'third-party', title: '三方订单录入', summary: '采样盒识别、三方订单登记与绑定结果', ids: ['third-scan', 'third-form', 'third-result'],
   },
   {
     key: 'consent',
