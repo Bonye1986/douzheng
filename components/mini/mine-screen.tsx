@@ -368,6 +368,7 @@ export function MineScreen({
       {orderListPhase && (
         <OrderListScreen
           initialTab={orderListPhase}
+          receipts={entryReceipts}
           onBack={() => setOrderListPhase(null)}
           onHandleUnqualified={() => setResampleOpen(true)}
           onRefund={setRefundKind}

@@ -19,7 +19,7 @@ const demoReceipt: EntryReceipt = { orderNo: 'JD202612140001', code: 'DG260001',
 const field = 'mt-1 block h-11 w-full rounded-lg border border-border bg-background px-3 text-body text-foreground'
 const action = 'h-11 w-full rounded-full bg-primary text-body font-medium text-primary-foreground disabled:opacity-50'
 
-export function ThirdPartyEntry({ initialStage, receipts, onCreated, onBack }: { initialStage: EntryStage; receipts: EntryReceipt[]; onCreated: (receipt: EntryReceipt) => void; onBack: () => void }) {
+export function ThirdPartyEntry({ initialStage, initialReceipt = demoReceipt, resultStatus = '待寄样', receipts, onCreated, onBack }: { initialReceipt?: EntryReceipt; resultStatus?: string; initialStage: EntryStage; receipts: EntryReceipt[]; onCreated: (receipt: EntryReceipt) => void; onBack: () => void }) {
   const [stage, setStage] = useState(initialStage)
   const [people] = useExaminees()
   const [extra, setExtra] = useState<Examinee[]>([])
@@ -35,7 +35,7 @@ export function ThirdPartyEntry({ initialStage, receipts, onCreated, onBack }: {
   const [signed, setSigned] = useState('')
   const [error, setError] = useState('')
   const [overlay, setOverlay] = useState<'help' | 'read' | 'add' | 'verify' | null>(null)
-  const [receipt, setReceipt] = useState(demoReceipt)
+  const [receipt, setReceipt] = useState(initialReceipt)
   const verified = isSelfVerified(people)
   function recognize(raw: string) {
     const value = raw.trim().toUpperCase(); setCode(value); setSigned('')
@@ -67,7 +67,7 @@ export function ThirdPartyEntry({ initialStage, receipts, onCreated, onBack }: {
           {!person?.phone && <label>联系电话<input type="tel" className={field} value={phone} maxLength={11} onChange={e => {setPhone(e.target.value); setSigned('')}} /></label>}
         </section>
         <label className="flex items-center gap-2 rounded-xl bg-card p-3 text-note"><input type="checkbox" checked={!!signed} onChange={() => {if (signed) setSigned(''); else if (!order.trim()) setError('请先填写三方订单号'); else setOverlay('read')}} />阅读并同意《检测知情同意书》</label>
-      </div> : <section className="rounded-2xl bg-card p-4 text-card-foreground"><CheckCircle2 className="size-8 text-primary" /><h2 className="mt-2 text-heading font-semibold">待寄样</h2><p className="mb-4 text-note text-muted-foreground">样本已绑定，请按采样盒指引采样后寄回。</p><dl className="flex flex-col gap-3 text-note">{[['订单来源','三方电商'],['购买平台','京东'],['三方订单号',receipt.orderNo],['支付方式','三方电商平台支付'],['检测项目',receipt.project],['样本编码',receipt.code],['受检人',receipt.name]].map(([k,v]) => <div key={k} className="flex justify-between gap-3"><dt className="shrink-0 text-muted-foreground">{k}</dt><dd className="break-all text-right">{v}</dd></div>)}</dl><button className="mt-4 text-note text-primary" onClick={() => setOverlay('read')}>查看已签署的检测知情同意书</button><p className="mt-4 border-t border-border pt-3 text-caption text-muted-foreground">售后请回原购买平台处理。</p></section>}
+      </div> : <section className="rounded-2xl bg-card p-4 text-card-foreground"><CheckCircle2 className="size-8 text-primary" /><h2 className="mt-2 text-heading font-semibold">{resultStatus}</h2><p className="mb-4 text-note text-muted-foreground">{resultStatus === '待寄样' ? '样本已绑定，请按采样盒指引采样后寄回。' : '已预约寄样，等待实验室收样。'}</p><dl className="flex flex-col gap-3 text-note">{[['订单来源','三方电商'],['购买平台','京东'],['三方订单号',receipt.orderNo],['支付方式','三方电商平台支付'],['检测项目',receipt.project],['样本编码',receipt.code],['受检人',receipt.name]].map(([k,v]) => <div key={k} className="flex justify-between gap-3"><dt className="shrink-0 text-muted-foreground">{k}</dt><dd className="break-all text-right">{v}</dd></div>)}</dl><button className="mt-4 text-note text-primary" onClick={() => setOverlay('read')}>查看已签署的检测知情同意书</button><p className="mt-4 border-t border-border pt-3 text-caption text-muted-foreground">售后请回原购买平台处理。</p></section>}
       {error && <p role="alert" className="mt-3 text-note text-destructive">{error}</p>}
     </div>
     {verified && stage !== 'result' && <div className="border-t border-border bg-card p-3"><button disabled={stage === 'scan' ? !recognized : !signed} className={action} onClick={() => stage === 'scan' ? (setStage('form'), setError('')) : submit()}>{stage === 'scan' ? '下一步：填写订单信息' : '提交建单并绑定样本'}</button></div>}

@@ -6,6 +6,10 @@ import { cn } from '@/lib/utils'
 
 export type OrderTypeFilter = 'all' | 'self' | 'site'
 
+export const sourceLabels = { all: '全部', direct: '自营小程序', third: '三方电商' } as const
+export type OrderSourceFilter = keyof typeof sourceLabels
+const sourceOptions = (Object.keys(sourceLabels) as OrderSourceFilter[]).map(key => ({ key, label: sourceLabels[key] }))
+
 const typeOptions: { key: OrderTypeFilter; label: string }[] = [
   { key: 'all', label: '全部' },
   { key: 'self', label: '自采样' },
@@ -17,6 +21,8 @@ type Option<K extends string> = { key: K; label: string }
 export function OrderFilterBar<S extends string>({
   keyword,
   onKeywordChange,
+  source,
+  onSourceChange,
   type,
   onTypeChange,
   status,
@@ -25,6 +31,8 @@ export function OrderFilterBar<S extends string>({
   isStatusAvailable,
 }: {
   keyword: string
+  source: OrderSourceFilter
+  onSourceChange: (value: OrderSourceFilter) => void
   onKeywordChange: (value: string) => void
   type: OrderTypeFilter
   onTypeChange: (value: OrderTypeFilter) => void
@@ -35,7 +43,7 @@ export function OrderFilterBar<S extends string>({
 }) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const defaultStatus = statusOptions[0].key
-  const activeCount = (type !== 'all' ? 1 : 0) + (status !== defaultStatus ? 1 : 0)
+  const activeCount = Number(source !== 'all') + (type !== 'all' ? 1 : 0) + (status !== defaultStatus ? 1 : 0)
 
   return (
     <>
@@ -84,12 +92,14 @@ export function OrderFilterBar<S extends string>({
 
       {sheetOpen && (
         <OrderFilterSheet
+          source={source}
           type={type}
           status={status}
           statusOptions={statusOptions}
           isStatusAvailable={isStatusAvailable}
           onClose={() => setSheetOpen(false)}
-          onApply={(nextType, nextStatus) => {
+          onApply={(nextType, nextStatus, nextSource) => {
+            onSourceChange(nextSource)
             onTypeChange(nextType)
             onStatusChange(nextStatus)
             setSheetOpen(false)
@@ -101,6 +111,7 @@ export function OrderFilterBar<S extends string>({
 }
 
 function OrderFilterSheet<S extends string>({
+  source,
   type,
   status,
   statusOptions,
@@ -113,8 +124,10 @@ function OrderFilterSheet<S extends string>({
   statusOptions: Option<S>[]
   isStatusAvailable?: (status: S, type: OrderTypeFilter) => boolean
   onClose: () => void
-  onApply: (type: OrderTypeFilter, status: S) => void
+  source: OrderSourceFilter
+  onApply: (type: OrderTypeFilter, status: S, source: OrderSourceFilter) => void
 }) {
+  const [draftSource, setDraftSource] = useState(source)
   const [draftType, setDraftType] = useState(type)
   const [draftStatus, setDraftStatus] = useState(status)
   const visibleStatusOptions = statusOptions.filter((o) => isStatusAvailable(o.key, draftType))
@@ -156,6 +169,7 @@ function OrderFilterSheet<S extends string>({
         </header>
 
         <div className="flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none]">
+          <FilterGroup title="订单来源" options={sourceOptions} value={draftSource} onChange={setDraftSource} />
           <FilterGroup title="采样方式" options={typeOptions} value={draftType} onChange={changeDraftType} />
           <FilterGroup title="订单状态" options={visibleStatusOptions} value={draftStatus} onChange={setDraftStatus} />
         </div>
@@ -164,6 +178,7 @@ function OrderFilterSheet<S extends string>({
           <button
             type="button"
             onClick={() => {
+              setDraftSource('all')
               setDraftType('all')
               setDraftStatus(statusOptions[0].key)
             }}
@@ -173,7 +188,7 @@ function OrderFilterSheet<S extends string>({
           </button>
           <button
             type="button"
-            onClick={() => onApply(draftType, draftStatus)}
+            onClick={() => onApply(draftType, draftStatus, draftSource)}
             className="h-10 flex-[2] rounded-full bg-primary text-body font-medium text-primary-foreground"
           >
             确定
