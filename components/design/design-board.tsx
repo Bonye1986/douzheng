@@ -81,7 +81,10 @@ export function DesignBoard({ sections, header }: { sections: BoardSection[]; he
             </button>
           </div>
 
-          <PhoneFrame label={activeScreen?.title ?? '小程序完整演示'}>
+          <PhoneFrame
+            label={activeScreen?.title ?? '小程序完整演示'}
+            className={activeScreen ? '[&>[role=dialog]:first-child]:animate-none' : undefined}
+          >
             <Fragment key={`${activeId}-${runKey}`}>
               {activeScreen ? activeScreen.node : <DemoApp skipLogin={skipLogin} />}
             </Fragment>
@@ -246,7 +249,7 @@ function ScreenNote({
 }) {
   const note = screenNotes[screen.noteKey]
   // Notes reference pages by their stable note key; show the current sequential page number instead.
-  const renumber = (text: string) => text.replace(/\b\d{2}\b/g, (key) => pageNumbers[key] ?? key)
+  const renumber = (text: string) => text.replace(/\b\d{2}(?:-[a-z]+)*\b/g, (key) => pageNumbers[key] ?? key)
 
   return (
     <div className="flex flex-col">
