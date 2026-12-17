@@ -234,6 +234,15 @@ const screens = [
     node: <HomeFlow initialTab="me" />,
   },
   {
+    id: 'third-scan', title: '三方订单 · 扫样本编码', desc: '仅用于三方平台购买的采样盒。演示扫码或手动输入样本编码，识别项目后继续录入。', node: <MineScreen initialThirdParty="scan" />,
+  },
+  {
+    id: 'third-form', title: '三方订单 · 填写订单信息', desc: '选择购买平台、检测项目与受检人，填写订单号，阅读并签署检测知情同意书。', node: <MineScreen initialThirdParty="form" />,
+  },
+  {
+    id: 'third-result', title: '三方订单 · 待寄样详情', desc: '样本已绑定，展示购买平台、三方订单号和签署记录；不重复收款，售后回原购买平台处理。', node: <MineScreen initialThirdParty="result" />,
+  },
+  {
     id: '18-guest',
     title: '我的 · 未登录',
     desc: '未登录时显示默认头像与「登录 / 注册」按钮，订单角标、报告与优惠券数量隐藏；点击订单、报告、优惠券、领券中心及受检人管理 / 地址管理 / 授权与同意书 / 用药提醒 / 账号设置弹出登录提示；使用指南、关于我们、联系客服无需登录（可在画板内交互）',
@@ -440,7 +449,7 @@ const screens = [
   {
     id: '47',
     title: '我的 · 订单列表',
-    desc: '按采样类型（全部 / 自采样 / 定点采样）切换对应状态集合：自采样（待付款、待发货、待收货、待采样、待寄样、待收样、待检测、检测中、已完成、已关闭）/ 定点采样（待付款、待核销、待采样、待寄样、待收样、待检测、检测中、已完成、已关闭），每个状态 5 条；订单卡片按状态展示操作（可在画板内交互）',
+    desc: '列表包含自营小程序订单和一笔待寄样的京东示例订单。选择「筛选 → 订单来源 → 三方电商」可单独查看该订单，点击检测项目可查看样本编码和签署记录。',
     node: <OrderListArtboard />,
   },
   {
@@ -661,6 +670,9 @@ const sectionPlan: { key: string; title: string; summary: string; ids: string[] 
     title: '我的',
     summary: '个人中心、我的报告与报告详情、我的优惠券与领券中心',
     ids: ['18', '18-guest', '18-login', '20', '21', '21-share', '22', '23'],
+  },
+  {
+    key: 'third-party', title: '三方订单录入', summary: '采样盒识别、三方订单登记与绑定结果', ids: ['third-scan', 'third-form', 'third-result'],
   },
   {
     key: 'consent',

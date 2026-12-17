@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronRight, UserRound } from 'lucide-react'
+import { ThirdPartyEntry, type EntryStage, type EntryReceipt } from './third-party-entry'
+import { ChevronRight, ScanBarcode, UserRound } from 'lucide-react'
 import { Capsule, StatusBar } from '@/components/mini/phone-frame'
 import { SectionHeading } from '@/components/mini/section-heading'
 import { DEFAULT_NICKNAME, DefaultAvatar } from '@/components/mini/default-avatar'
@@ -84,6 +85,7 @@ const SECTION_ICONS: Record<string, string> = {
 }
 
 export function MineScreen({
+  initialThirdParty = null,
   initialAuthOpen = false,
   initialResampleOpen = false,
   initialReportOpen = false,
@@ -116,6 +118,7 @@ export function MineScreen({
   initialReminderView?: ReminderView | null
   initialAuthFlow?: 'sign' | 'withdraw'
   initialAuthEmpty?: boolean
+  initialThirdParty?: EntryStage | null
   initialAuthOpen?: boolean
   initialResampleOpen?: boolean
   initialReportOpen?: boolean
@@ -141,6 +144,8 @@ export function MineScreen({
   const [orderListPhase, setOrderListPhase] = useState<OrderTabKey | null>(null)
   const [afterSalesOpen, setAfterSalesOpen] = useState(false)
   const [refundKind, setRefundKind] = useState<RefundKind | null>(null)
+  const [thirdParty, setThirdParty] = useState(initialThirdParty)
+  const [entryReceipts, setEntryReceipts] = useState<EntryReceipt[]>([])
   const self = initialExaminees[0]
   const maskedPhone = (self.phone ?? '').replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')
   const guard = (feature: string, action: () => void) => () => {
@@ -235,6 +240,12 @@ export function MineScreen({
             })}
           </ul>
         </section>
+
+        <button type="button" onClick={guard('三方订单录入', () => setThirdParty('scan'))} className="mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-card p-3.5 text-left text-card-foreground">
+          <span className="rounded-xl bg-secondary p-2 text-primary"><ScanBarcode className="size-6" aria-hidden="true" /></span>
+          <span className="flex-1"><strong className="block text-body">三方订单录入</strong><span className="text-caption text-muted-foreground">在京东购买？扫码绑定采样盒</span></span>
+          <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+        </button>
 
         {/* 我的报告 */}
         <section aria-labelledby="mine-report" className="mt-2.5 rounded-2xl bg-white p-3.5">
@@ -357,6 +368,7 @@ export function MineScreen({
       {orderListPhase && (
         <OrderListScreen
           initialTab={orderListPhase}
+          receipts={entryReceipts}
           onBack={() => setOrderListPhase(null)}
           onHandleUnqualified={() => setResampleOpen(true)}
           onRefund={setRefundKind}
@@ -408,6 +420,7 @@ export function MineScreen({
           onAskAi={onOpenChat ? (title) => onOpenChat(`关于「${title}」，我还有一些疑问`) : undefined}
         />
       )}
+      {loggedIn && thirdParty && <ThirdPartyEntry initialStage={thirdParty} receipts={entryReceipts} onCreated={receipt => setEntryReceipts(prev => [...prev, receipt])} onBack={() => setThirdParty(null)} />}
       {aboutOpen && <AboutScreen onBack={() => setAboutOpen(false)} />}
       {serviceOpen && <CustomerServiceScreen onBack={() => setServiceOpen(false)} />}
       {accountView && <AccountSettingsScreen initialView={accountView} onBack={() => setAccountView(null)} />}

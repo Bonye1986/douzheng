@@ -81,7 +81,10 @@ export function DesignBoard({ sections, header }: { sections: BoardSection[]; he
             </button>
           </div>
 
-          <PhoneFrame label={activeScreen?.title ?? '小程序完整演示'}>
+          <PhoneFrame
+            label={activeScreen?.title ?? '小程序完整演示'}
+            className={activeScreen ? '[&>[role=dialog]:first-child]:animate-none' : undefined}
+          >
             <Fragment key={`${activeId}-${runKey}`}>
               {activeScreen ? activeScreen.node : <DemoApp skipLogin={skipLogin} />}
             </Fragment>

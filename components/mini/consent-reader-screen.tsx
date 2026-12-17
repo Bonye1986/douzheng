@@ -63,9 +63,10 @@ type Props = {
   onBack: () => void
   readOnly?: boolean
   signedAt?: string
+  purchase?: { platform: string; orderNo: string }
 }
 
-export function ConsentReaderScreen({ onAgree, onBack, readOnly = false, signedAt }: Props) {
+export function ConsentReaderScreen({ onAgree, onBack, readOnly = false, signedAt, purchase }: Props) {
   const [remaining, setRemaining] = useState(MIN_READ_SECONDS)
   const [reachedBottom, setReachedBottom] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -107,6 +108,7 @@ export function ConsentReaderScreen({ onAgree, onBack, readOnly = false, signedA
         <h2 className="mt-4 text-center text-title font-semibold text-foreground">药物基因检测知情同意书</h2>
         <p className="mt-1 text-center text-caption text-muted-foreground">版本号 V2.3 · 2026 年 9 月更新</p>
 
+        {purchase && <p className="mt-3 break-all rounded-lg bg-muted p-3 text-caption text-foreground">购买平台：{purchase.platform}<br />三方订单号：{purchase.orderNo}</p>}
         <div className="mt-4 flex flex-col gap-4">
           {sections.map((s) => (
             <section key={s.title}>

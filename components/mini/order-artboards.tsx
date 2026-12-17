@@ -7,6 +7,9 @@ import { AfterSalesScreen } from '@/components/mini/after-sales-screen'
 import { CancelOrderScreen, ResampleRefundScreen, ShippedRefundScreen } from '@/components/mini/refund-screen'
 import { ResampleScreen } from '@/components/mini/resample-screen'
 
+import { demoReceipt } from './third-party-entry'
+
+const artboardReceipts = [demoReceipt]
 const noop = () => {}
 
 type RefundKind = Parameters<React.ComponentProps<typeof OrderListScreen>['onRefund']>[0]
@@ -29,6 +32,7 @@ function OrderListWithRefund({
   return (
     <>
       <OrderListScreen
+        receipts={artboardReceipts}
         initialGuideOpen={initialGuideOpen}
         initialDetailStatus={initialDetailStatus}
         initialType={initialType}
