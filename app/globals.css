@@ -44,7 +44,7 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-wechat: var(--wechat);
-  --font-sans: var(--font-noto-sans-sc), 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
   --text-tag: 10px;
   --text-tag--line-height: 14px;
   --text-caption: 12px;
