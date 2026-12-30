@@ -1,18 +1,23 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Ruler, Smartphone } from 'lucide-react'
 import { DemoApp } from '@/components/design/demo-app'
 
-const SCREEN_W = 375
-const SCREEN_H = 812
-const PHONE_SCREEN_WIDTH_MM = 62
+const DEVICES = [
+  { id: 'iphone-x', name: 'iPhone X', width: 375, height: 812, screenWidthMm: 62.3 },
+  { id: 'iphone-14-pro-max', name: 'iPhone 14 Pro Max', width: 430, height: 932, screenWidthMm: 71.2 },
+] as const
+
+type DeviceId = (typeof DEVICES)[number]['id']
+
 const CARD_W_MM = 85.6
 const CARD_H_MM = 53.98
 const DEFAULT_PX_PER_MM = 96 / 25.4
 const STORAGE_KEY = 'drugene-device-px-per-mm'
 
 export function DevicePreview() {
+  const [deviceId, setDeviceId] = useState<DeviceId>('iphone-x')
   const [actualSize, setActualSize] = useState(false)
   const [showCard, setShowCard] = useState(false)
   const [pxPerMm, setPxPerMm] = useState(DEFAULT_PX_PER_MM)
@@ -27,13 +32,40 @@ export function DevicePreview() {
     window.localStorage.setItem(STORAGE_KEY, String(value))
   }
 
-  const scale = actualSize ? (PHONE_SCREEN_WIDTH_MM * pxPerMm) / SCREEN_W : 1
-  const scaledW = Math.round(SCREEN_W * scale)
-  const scaledH = Math.round(SCREEN_H * scale)
+  const device = DEVICES.find((d) => d.id === deviceId) ?? DEVICES[0]
+  const scale = actualSize ? (device.screenWidthMm * pxPerMm) / device.width : 1
+  const scaledW = Math.round(device.width * scale)
+  const scaledH = Math.round(device.height * scale)
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-muted">
+    <main className="flex min-h-dvh items-center justify-center bg-muted min-[431px]:py-6">
       <div className="fixed left-4 top-4 z-50 hidden w-64 flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm min-[431px]:flex">
+        <div className="flex flex-col gap-2 border-b border-border pb-3">
+          <span className="text-sm font-semibold">机型</span>
+          <div role="radiogroup" aria-label="选择机型" className="flex flex-col gap-1 rounded-xl bg-muted p-1">
+            {DEVICES.map((d) => {
+              const selected = d.id === deviceId
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setDeviceId(d.id)}
+                  className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    selected ? 'bg-card font-semibold text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <span>{d.name}</span>
+                  <span className="font-mono">
+                    {d.width}×{d.height}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-sm font-semibold">实际尺寸</span>
@@ -100,7 +132,7 @@ export function DevicePreview() {
             )}
             <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
               <Smartphone className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-              按 iPhone X 级屏幕宽约 62mm 换算，浏览器缩放需保持 100%。
+              按 {device.name} 屏幕宽约 {device.screenWidthMm}mm 换算，浏览器缩放需保持 100%。
             </p>
           </div>
         )}
@@ -110,9 +142,13 @@ export function DevicePreview() {
         className={
           actualSize
             ? 'relative shrink-0 overflow-hidden shadow-sm ring-1 ring-border'
-            : 'relative h-dvh w-screen overflow-hidden min-[431px]:h-[812px] min-[431px]:w-[375px] min-[431px]:shadow-sm min-[431px]:ring-1 min-[431px]:ring-border'
+            : 'relative h-dvh w-screen shrink-0 overflow-hidden min-[431px]:h-(--device-h) min-[431px]:w-(--device-w) min-[431px]:shadow-sm min-[431px]:ring-1 min-[431px]:ring-border'
         }
-        style={actualSize ? { width: scaledW, height: scaledH } : undefined}
+        style={
+          actualSize
+            ? { width: scaledW, height: scaledH }
+            : ({ '--device-w': `${device.width}px`, '--device-h': `${device.height}px` } as CSSProperties)
+        }
       >
         <div
           role="region"
@@ -124,7 +160,7 @@ export function DevicePreview() {
           }
           style={
             actualSize
-              ? { width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, transformOrigin: 'top left' }
+              ? { width: device.width, height: device.height, transform: `scale(${scale})`, transformOrigin: 'top left' }
               : undefined
           }
         >
