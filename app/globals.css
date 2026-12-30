@@ -44,7 +44,7 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-wechat: var(--wechat);
-  --font-sans: var(--font-noto-sans-sc), 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
   --text-tag: 10px;
   --text-tag--line-height: 14px;
   --text-caption: 12px;
@@ -194,6 +194,11 @@
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
+}
+
+@keyframes robot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes scanline {

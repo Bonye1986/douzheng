@@ -20,7 +20,8 @@ import { ResampleScreen } from '@/components/mini/resample-screen'
 import { ReportDetailScreen } from '@/components/mini/report-detail-screen'
 import { WechatPaySheet } from '@/components/mini/wechat-pay-sheet'
 import { VerifyCodeSheet } from '@/components/mini/verify-code-sheet'
-import { OrderFilterBar, type OrderTypeFilter } from '@/components/mini/order-filter-bar'
+import { ThirdPartyEntry, type EntryReceipt } from './third-party-entry'
+import { OrderFilterBar, sourceLabels, type OrderSourceFilter, type OrderTypeFilter } from '@/components/mini/order-filter-bar'
 import { OrderEmptyState } from '@/components/mini/order-empty-state'
 import { getSampleTypes, testServices } from '@/components/mini/tests-data'
 import { cn } from '@/lib/utils'
@@ -142,7 +143,7 @@ function OrderActions({
           onClick={() => onSendSample(o)}
           className="h-7 rounded-full bg-primary px-3.5 text-caption font-medium text-primary-foreground"
         >
-          寄样
+          {o.source === 'third' ? '预约寄样' : '寄样'}
         </button>
       )}
     </>
@@ -234,6 +235,32 @@ const statusTabs: StatusTab[] = [
   { key: 'closed', label: '已关闭', match: byStatuses('已关闭') },
 ]
 
+/** 筛选弹窗按细分状态过滤，与列表 Tab 的归组口径互补 */
+const detailStatusOptions = [
+  { key: 'all', label: '全部', statuses: [] },
+  { key: 'toShip', label: '待发货', statuses: ['待发货'] },
+  { key: 'shipped', label: '已发货', statuses: ['待收货'] },
+  { key: 'toVerify', label: '待核销', statuses: ['待核销'] },
+  { key: 'toSample', label: '待采样', statuses: ['待采样', '待寄样'] },
+  { key: 'sampleSent', label: '已寄样', statuses: ['待收样'] },
+  { key: 'sampleReceived', label: '已收样', statuses: ['待检测'] },
+  { key: 'testing', label: '检测中', statuses: ['检测中'] },
+  { key: 'done', label: '已完成', statuses: ['已完成'] },
+  { key: 'closed', label: '已关闭', statuses: ['已关闭'] },
+] as const satisfies readonly { key: string; label: string; statuses: readonly string[] }[]
+type DetailStatusKey = (typeof detailStatusOptions)[number]['key']
+
+/** 自采样不经过核销；定点采样不经过发货/收货 */
+const detailStatusOnlyFor: Partial<Record<DetailStatusKey, Order['type']>> = {
+  toShip: 'self',
+  shipped: 'self',
+  toVerify: 'site',
+}
+const isDetailStatusAvailable = (key: DetailStatusKey, type: OrderTypeFilter) => {
+  const onlyFor = detailStatusOnlyFor[key]
+  return type === 'all' || !onlyFor || onlyFor === type
+}
+
 const phaseToTab: Record<OrderPhase, StatusTabKey> = {
   all: 'all',
   toPay: 'toPay',
@@ -247,6 +274,8 @@ const matchesKeyword = (o: Order, keyword: string) =>
   !keyword || [o.id, o.product, o.examinees, o.parentId ?? ''].some((field) => field.includes(keyword))
 
 export type Order = {
+  source?: Exclude<OrderSourceFilter, 'all'>
+  receipt?: EntryReceipt
   id: string
   type: Exclude<OrderType, 'all'>
   phase: Exclude<OrderPhase, 'all'>
@@ -573,6 +602,7 @@ export function OrderListScreen({
   initialDetailStatus,
   initialAction,
   extraOrders = [],
+  receipts = [],
   empty = false,
   onGoShop,
   onBack,
@@ -587,14 +617,17 @@ export function OrderListScreen({
   /** 画板直接展示该状态的首个订单详情 */
   initialDetailStatus?: string
   extraOrders?: Order[]
+  receipts?: EntryReceipt[]
   empty?: boolean
   onGoShop?: () => void
   onBack: () => void
   onHandleUnqualified?: () => void
   onRefund: (kind: RefundKind) => void
 }) {
+  const [source, setSource] = useState<OrderSourceFilter>('all')
   const [type, setType] = useState<OrderType>(initialType)
   const [statusKey, setStatusKey] = useState<StatusTabKey>(initialTab ?? phaseToTab[initialPhase])
+  const [detailStatus, setDetailStatus] = useState<DetailStatusKey>('all')
   const [keyword, setKeyword] = useState('')
   const [guideOpen, setGuideOpen] = useState(initialGuideOpen)
   const [detailId, setDetailId] = useState<string | null>(initialDetailStatus ? initialDetailKey : null)
@@ -684,7 +717,14 @@ export function OrderListScreen({
     }))
   })
   const isPaid = (o: Order) => paidIds.has(o.id) || (o.parentId != null && paidIds.has(o.parentId))
-  const orders = sourceOrders.map((o): Order => {
+  const thirdOrders = receipts.slice().reverse().map((receipt): Order => {
+    const id = `third:${receipt.orderNo}`
+    const sent = sentNotes.get(id)
+    return { id, receipt, source: 'third', type: 'self', phase: sent ? 'testing' : 'toSample',
+      status: sent ? '待收样' : '待寄样', product: receipt.project, examinees: receipt.name, amount: '',
+      note: sent ?? '样本已绑定，请预约寄样。', action: { label: sent ? '查看物流' : '采样指引' } }
+  })
+  const orders = thirdOrders.concat(sourceOrders.map((o): Order => {
     if (isPaid(o)) {
       return o.type === 'site'
         ? {
@@ -794,7 +834,7 @@ export function OrderListScreen({
           action: undefined,
         }
       : o
-  })
+  }))
 
   const confirmCancel = () => {
     if (!cancelTarget) return
@@ -826,8 +866,14 @@ export function OrderListScreen({
 
   const activeTab = statusTabs.find((t) => t.key === statusKey) ?? statusTabs[0]
   const trimmedKeyword = keyword.trim()
-  const filtered = orders.filter((o) => (type === 'all' || o.type === type) && matchesKeyword(o, trimmedKeyword))
-  const visible = filtered.filter(activeTab.match)
+  const filtered = orders.filter((o) =>
+    (source === 'all' || (o.source ?? 'direct') === source) &&
+    (type === 'all' || o.type === type) && matchesKeyword(o, trimmedKeyword),
+  )
+  const activeDetail = detailStatusOptions.find((d) => d.key === detailStatus) ?? detailStatusOptions[0]
+  const visible = filtered.filter(
+    (o) => activeTab.match(o) && (activeDetail.key === 'all' || (activeDetail.statuses as readonly string[]).includes(o.status)),
+  )
 
   if (orders.length === 0) {
     return (
@@ -838,12 +884,27 @@ export function OrderListScreen({
   }
 
   const typeLabel = type === 'self' ? '自采样' : type === 'site' ? '定点采样' : ''
-  const tabLabel = activeTab.key === 'all' ? '' : activeTab.label
-  const filteredLabel = [typeLabel, tabLabel].filter(Boolean).join(' · ')
+  const tabLabel =
+    activeDetail.key !== 'all' ? activeDetail.label : activeTab.key === 'all' ? '' : activeTab.label
+  const filteredLabel = [source !== 'all' && sourceLabels[source], typeLabel, tabLabel].filter(Boolean).join(' · ')
 
   return (
     <SubPage title="我的订单" titleId="order-list-title" onBack={onBack}>
-      <OrderFilterBar keyword={keyword} onKeywordChange={setKeyword} type={type} onTypeChange={setType} />
+      <OrderFilterBar
+        source={source}
+        onSourceChange={setSource}
+        keyword={keyword}
+        onKeywordChange={setKeyword}
+        type={type}
+        onTypeChange={setType}
+        status={detailStatus}
+        statusOptions={[...detailStatusOptions]}
+        isStatusAvailable={isDetailStatusAvailable}
+        onStatusChange={(key) => {
+          setDetailStatus(key)
+          if (key !== 'all') setStatusKey('all')
+        }}
+      />
 
       <div
         role="tablist"
@@ -859,7 +920,10 @@ export function OrderListScreen({
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setStatusKey(t.key)}
+              onClick={() => {
+                setStatusKey(t.key)
+                setDetailStatus('all')
+              }}
               className={cn(
                 'relative flex h-10 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap px-2.5 text-note transition-colors',
                 active ? 'font-semibold text-foreground' : 'text-muted-foreground',
@@ -877,7 +941,8 @@ export function OrderListScreen({
 
       <ul className="flex-1 space-y-2.5 overflow-y-auto px-3 pb-6 pt-2.5 [scrollbar-width:none]">
         {visible.length === 0 && (
-          <li className="flex">
+          <li className="flex flex-col">
+            {source === 'third' && <p className="text-center text-caption text-muted-foreground">三方平台订单请回原平台查看售后</p>}
             {trimmedKeyword ? (
               <OrderEmptyState variant="search" keyword={trimmedKeyword} onClearSearch={() => setKeyword('')} />
             ) : (
@@ -892,6 +957,7 @@ export function OrderListScreen({
               <div className="flex items-center gap-1.5">
                 <TypeIcon className="size-3.5 text-primary" aria-hidden="true" />
                 <span className="text-caption text-muted-foreground">{o.type === 'self' ? '自采样' : '定点采样'}</span>
+                <span className="rounded bg-secondary px-1.5 text-caption text-secondary-foreground">{sourceLabels[o.source ?? 'direct']}</span>
                 {o.resample && (
                   <span className="rounded bg-primary/10 px-1 text-tag font-medium text-primary">重采样</span>
                 )}
@@ -962,7 +1028,7 @@ export function OrderListScreen({
               </p>
 
               <div className="mt-2.5 flex items-center justify-between">
-                <span className="text-caption tabular-nums text-muted-foreground">{o.id}</span>
+                <span className="min-w-0 truncate text-caption tabular-nums text-muted-foreground">{o.receipt?.orderNo ?? o.id}</span>
                 <div className="relative z-10 flex items-center gap-2">
                   <OrderActions order={o} {...actionHandlers} />
                 </div>
@@ -972,7 +1038,9 @@ export function OrderListScreen({
         })}
       </ul>
 
-      {detailOrder && (
+      {detailOrder?.receipt ? (
+        <ThirdPartyEntry initialStage="result" initialReceipt={detailOrder.receipt} resultStatus={detailOrder.status} receipts={receipts} onCreated={() => {}} onBack={() => setDetailId(null)} />
+      ) : detailOrder && (
         <OrderDetailFromList
           order={detailOrder}
           actions={hasActions(detailOrder) ? <OrderActions order={detailOrder} {...actionHandlers} /> : undefined}
@@ -1022,7 +1090,7 @@ export function OrderListScreen({
       )}
       {sendTarget && (
         <SendSampleScreen
-          orderNo={sendTarget.id}
+          orderNo={sendTarget.receipt?.orderNo ?? sendTarget.id}
           examinees={sendTarget.examinees}
           site={sendTarget.type === 'site' ? samplingSite : undefined}
           onBack={() => setSendTarget(null)}
@@ -1034,7 +1102,7 @@ export function OrderListScreen({
       {logisticsTarget && (
         <LogisticsScreen
           direction={logisticsTarget.status === '待收货' ? 'outbound' : 'return'}
-          orderNo={logisticsTarget.id}
+          orderNo={logisticsTarget.receipt?.orderNo ?? logisticsTarget.id}
           site={logisticsTarget.type === 'site' ? samplingSite : undefined}
           onBack={() => setLogisticsTarget(null)}
         />

@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, PlayCircle, RotateCcw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, PlayCircle, RotateCcw, Smartphone } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PhoneFrame } from '@/components/mini/phone-frame'
 import { DemoApp } from './demo-app'
@@ -81,12 +81,24 @@ export function DesignBoard({ sections, header }: { sections: BoardSection[]; he
             </button>
           </div>
 
-          <PhoneFrame label={activeScreen?.title ?? '小程序完整演示'}>
+          <PhoneFrame
+            label={activeScreen?.title ?? '小程序完整演示'}
+            className={activeScreen ? '[&>[role=dialog]:first-child]:animate-none' : undefined}
+          >
             <Fragment key={`${activeId}-${runKey}`}>
               {activeScreen ? activeScreen.node : <DemoApp skipLogin={skipLogin} />}
             </Fragment>
           </PhoneFrame>
           <p className="text-caption text-muted-foreground">可在手机内直接点击操作，切换页面后会重置为初始状态</p>
+          <a
+            href="/device"
+            target="_blank"
+            rel="noopener"
+            className="flex h-9 items-center gap-1.5 rounded-full border border-primary px-4 text-note font-medium text-primary transition-colors hover:bg-secondary"
+          >
+            <Smartphone className="size-3.5" aria-hidden="true" />
+            真机 375×812 预览
+          </a>
         </section>
 
         <aside
@@ -246,7 +258,7 @@ function ScreenNote({
 }) {
   const note = screenNotes[screen.noteKey]
   // Notes reference pages by their stable note key; show the current sequential page number instead.
-  const renumber = (text: string) => text.replace(/\b\d{2}\b/g, (key) => pageNumbers[key] ?? key)
+  const renumber = (text: string) => text.replace(/\b\d{2}(?:-[a-z]+)*\b/g, (key) => pageNumbers[key] ?? key)
 
   return (
     <div className="flex flex-col">

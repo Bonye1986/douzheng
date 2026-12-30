@@ -113,7 +113,7 @@ export function TestsScreen({
                 </button>
               )}
             </label>
-            <CartButton count={cartCount} onClick={openCart} className="size-10 [&>img]:size-9" />
+            <CartButton labeled count={cartCount} onClick={openCart} />
           </div>
 
           <div
@@ -249,11 +249,35 @@ export function CartButton({
   count,
   onClick,
   className,
+  labeled = false,
 }: {
   count: number
   onClick: () => void
   className?: string
+  labeled?: boolean
 }) {
+  if (labeled) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={count ? `购物车，已有 ${count} 件` : '购物车'}
+        className={cn(
+          'relative flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary ring-1 ring-primary/10 transition-transform active:scale-95',
+          className,
+        )}
+      >
+        <span className="flex size-10 items-center justify-center overflow-hidden rounded-full">
+          <CareBagIcon className="mt-1.5 size-9 max-w-none" />
+        </span>
+        {count > 0 && (
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-tag font-medium tabular-nums text-white ring-2 ring-white">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
+      </button>
+    )
+  }
   return (
     <button
       type="button"
