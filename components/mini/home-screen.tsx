@@ -61,10 +61,10 @@ export function HomeWelcome({
         <h1 className="sr-only">药问基因 DRUGENE · 临床精准用药助手</h1>
         <div className="relative z-0 flex items-end justify-between">
           <div className="flex min-w-0 flex-col gap-1.5 pb-5 pl-2" suppressHydrationWarning>
-            <p className="text-[20px] font-semibold leading-tight text-primary" suppressHydrationWarning>
+            <p className="text-heading font-semibold leading-tight text-primary" suppressHydrationWarning>
               {hello}
             </p>
-            <p className="text-pretty text-[15px] font-medium leading-snug text-foreground" suppressHydrationWarning>
+            <p className="text-pretty text-body font-medium leading-snug text-foreground" suppressHydrationWarning>
               {line}
             </p>
           </div>
@@ -84,14 +84,14 @@ export function HomeWelcome({
 
         <div className="relative z-10 rounded-[20px] border border-white bg-white/60 px-4 pb-2 pt-3.5 shadow-[0_10px_30px_#3a82e40f] backdrop-blur-md">
           <div className="flex items-center justify-between">
-            <h2 className="text-[13px] text-muted-foreground">大家都在问</h2>
+            <h2 className="text-note text-muted-foreground">大家都在问</h2>
             <button
               type="button"
               onClick={() => {
                 setBatch((b) => (b + 1) % suggestionBatches.length)
                 setSpin((s) => s + 1)
               }}
-              className="-mr-1.5 flex h-7 items-center gap-1 rounded-full px-1.5 text-[12px] text-muted-foreground transition-colors active:bg-secondary/70"
+              className="-mr-1.5 flex h-7 items-center gap-1 rounded-full px-1.5 text-caption text-muted-foreground transition-colors active:bg-secondary/70"
             >
               <RefreshCw
                 key={spin}
@@ -109,7 +109,7 @@ export function HomeWelcome({
                   type="button"
                   disabled={disabled}
                   onClick={() => onAsk(question)}
-                  className="-mx-2 w-[calc(100%+1rem)] rounded-lg px-2 py-2 text-left text-[13px] leading-5 text-foreground transition-colors active:bg-secondary/70 disabled:opacity-50"
+                  className="-mx-2 w-[calc(100%+1rem)] rounded-lg px-2 py-2 text-left text-note leading-5 text-foreground transition-colors active:bg-secondary/70 disabled:opacity-50"
                 >
                   {question}
                 </button>
@@ -149,7 +149,7 @@ export function HomeDock({
                   className="flex h-9 w-full items-center justify-center gap-0.5 rounded-xl bg-white px-1 shadow-[0_2px_10px_#3a82e40a] ring-1 ring-[#eef3fc] transition-colors active:bg-secondary/60 disabled:opacity-50"
                 >
                   <Icon className="size-3.5 shrink-0 text-primary" strokeWidth={1.8} aria-hidden="true" />
-                  <span className="whitespace-nowrap text-[13px] font-medium text-foreground">{title}</span>
+                  <span className="whitespace-nowrap text-note font-medium text-foreground">{title}</span>
                 </button>
               </li>
             ))}
@@ -158,7 +158,7 @@ export function HomeDock({
 
         {composer}
 
-        <p className="text-center text-[11px] leading-4 text-faint">内容由 AI 生成，仅供参考，不替代医生诊断</p>
+        <p className="text-center text-tag leading-4 text-faint">内容由 AI 生成，仅供参考，不替代医生诊断</p>
       </div>
   )
 }

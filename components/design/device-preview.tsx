@@ -155,8 +155,8 @@ export function DevicePreview() {
           aria-label="小程序真机预览"
           className={
             actualSize
-              ? 'absolute left-0 top-0 overflow-hidden bg-background'
-              : 'relative size-full overflow-hidden bg-background'
+              ? 'mini-screen absolute left-0 top-0 overflow-hidden bg-background'
+              : 'mini-screen relative size-full overflow-hidden bg-background'
           }
           style={
             actualSize

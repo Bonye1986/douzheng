@@ -340,7 +340,7 @@ export function AiChatScreen({
   const welcome = embedded && !sharing && messages.length === 0
 
   const testeeChip = testee ? (
-    <span className="flex h-8 w-fit max-w-full items-center rounded-full bg-secondary text-[13px] text-primary ring-1 ring-primary/20">
+    <span className="flex h-8 w-fit max-w-full items-center rounded-full bg-secondary text-note text-primary ring-1 ring-primary/20">
       <button
         type="button"
         onClick={() => setSheetOpen(true)}
@@ -364,7 +364,7 @@ export function AiChatScreen({
       type="button"
       onClick={() => setSheetOpen(true)}
       aria-label="未关联受检人，点击选择"
-  className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-muted/60 px-2.5 text-[13px] text-foreground ring-1 ring-[#e3e9f3] active:opacity-70"
+  className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-muted/60 px-2.5 text-note text-foreground ring-1 ring-[#e3e9f3] active:opacity-70"
   >
   <UserRound className="size-4 shrink-0" aria-hidden="true" />
   <span>未关联受检人</span>
@@ -1156,7 +1156,7 @@ function ModeSelect({
         aria-controls={menuId}
         aria-label={`回答风格：${current.label}，点击切换`}
         className={cn(
-          'flex h-8 items-center gap-1 rounded-full bg-muted/60 pl-3 pr-2 text-[13px] text-foreground ring-1 ring-[#e3e9f3] transition-colors active:opacity-70',
+          'flex h-8 items-center gap-1 rounded-full bg-muted/60 pl-3 pr-2 text-note text-foreground ring-1 ring-[#e3e9f3] transition-colors active:opacity-70',
           open && 'bg-secondary text-primary ring-primary/30',
         )}
       >
