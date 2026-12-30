@@ -105,7 +105,7 @@ export function ScanSampleScreen({
 
   if (phase === 'done') {
     return (
-      <div className="absolute inset-0 z-30 flex flex-col bg-background">
+      <div data-subpage className="absolute inset-0 z-30 flex flex-col bg-background">
         <header className="flex h-11 shrink-0 items-center bg-white px-2">
           <button type="button" onClick={onBack} aria-label="返回" className="flex size-9 items-center justify-center">
             <ChevronLeft className="size-5 text-foreground" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function ScanSampleScreen({
   }
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col overflow-hidden bg-[#0b0f17] text-white">
+    <div data-subpage className="absolute inset-0 z-30 flex flex-col overflow-hidden bg-[#0b0f17] text-white">
       <video
         ref={videoRef}
         muted

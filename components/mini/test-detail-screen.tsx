@@ -34,6 +34,7 @@ export function TestDetailScreen({ service, cartCount, onBack, onAddToCart, onBu
       role="dialog"
       aria-modal="true"
       aria-labelledby="detail-title"
+      data-subpage
       className="absolute inset-0 z-10 flex flex-col bg-background motion-safe:animate-in motion-safe:slide-in-from-right"
     >
       <div className="shrink-0 bg-white">

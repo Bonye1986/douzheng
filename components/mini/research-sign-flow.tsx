@@ -78,6 +78,7 @@ export function ResearchSignFlow({ action, memberName, serviceName, orderNo, onC
       role="dialog"
       aria-modal="true"
       aria-labelledby="research-flow-title"
+      data-subpage
       className="absolute inset-0 z-50 flex flex-col bg-background motion-safe:animate-in motion-safe:slide-in-from-right"
     >
       <div className="shrink-0 border-b border-border/70 bg-white">
