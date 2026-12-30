@@ -14,6 +14,7 @@ export function SubPage({ title, titleId, onBack, children }: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
+      data-subpage
       className="absolute inset-0 z-30 flex flex-col bg-background motion-safe:animate-in motion-safe:slide-in-from-right"
     >
       <div className="shrink-0 border-b border-border/70 bg-white">

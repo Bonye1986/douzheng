@@ -66,6 +66,7 @@ export function CartScreen({ items, onChange, onBack, onCheckout, onOpenService,
       role="dialog"
       aria-modal="true"
       aria-labelledby="cart-title"
+      data-subpage
       className="absolute inset-0 z-20 flex flex-col bg-background motion-safe:animate-in motion-safe:slide-in-from-right"
     >
       <div className="shrink-0 bg-white">

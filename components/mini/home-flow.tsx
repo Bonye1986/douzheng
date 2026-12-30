@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ComponentProps } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { AiChatScreen, type ChatRequest } from '@/components/mini/ai-chat-screen'
 import { TabBar, type TabKey } from '@/components/mini/tab-bar'
 import { TabPlaceholderScreen } from '@/components/mini/tab-placeholder-screen'
@@ -103,6 +103,19 @@ export function HomeFlow({
     detailId: initialDetailId,
   })
 
+  // 各 tab 内部自行管理二级页状态，这里统一按 data-subpage 标记判断，避免逐个页面回传状态。
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [subPageOpen, setSubPageOpen] = useState(false)
+  useEffect(() => {
+    const el = contentRef.current
+    if (!el) return
+    const check = () => setSubPageOpen(el.querySelector('[data-subpage]') !== null)
+    check()
+    const observer = new MutationObserver(check)
+    observer.observe(el, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [])
+
   const openTests = (detailId?: string) => {
     setTestEntry({ key: Date.now(), detailId })
     setTab('test')
@@ -128,7 +141,7 @@ export function HomeFlow({
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden">
-      <div className="relative min-h-0 flex-1">
+      <div ref={contentRef} className="relative min-h-0 flex-1">
         <div className={cn('h-full', tab !== 'home' && 'hidden')}>
           <AiChatScreen {...ai} embedded request={request} active={tab === 'home'} />
         </div>
@@ -165,7 +178,7 @@ export function HomeFlow({
           <TabPlaceholderScreen tab={tab} />
         )}
       </div>
-      <TabBar active={tab} onSelect={setTab} />
+      {!subPageOpen && <TabBar active={tab} onSelect={setTab} />}
       {tab !== 'home' && <FloatingAiButton onClick={() => openChat()} />}
 
       {subPage === 'examinee' && <ExamineeManageScreen onBack={() => setSubPage(null)} />}

@@ -206,7 +206,7 @@ export function ChatComposer({
             }}
             placeholder="有问题，尽管问我～"
             enterKeyHint="send"
-            className="h-8 min-w-0 flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-faint"
+            className="h-8 min-w-0 flex-1 bg-transparent text-title text-foreground outline-none placeholder:text-faint"
           />
         </form>
       ) : (
@@ -248,7 +248,7 @@ export function ChatComposer({
         >
           <Plus className="size-5 rounded-full border-[1.6px] border-current p-px" strokeWidth={2.4} />
         </button>
-        <span className="ml-1 text-[12px] text-faint">支持文字、语音、图片</span>
+        <span className="ml-1 text-caption text-faint">支持文字、语音、图片</span>
         <button
           type="button"
           onClick={() => send(draft)}
@@ -297,7 +297,7 @@ export function ChatComposer({
       <div className="flex h-9 items-center">
         {inputMode === 'keyboard' ? (
           <>
-            {textInput('ai-ask-pill', 'h-full min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-faint')}
+            {textInput('ai-ask-pill', 'h-full min-w-0 flex-1 bg-transparent text-body text-foreground outline-none placeholder:text-faint')}
             {draft.length > 0 && (
               <button
                 type="button"
@@ -319,7 +319,7 @@ export function ChatComposer({
           <button
             {...holdToTalkProps}
             className={cn(
-              'h-9 min-w-0 flex-1 touch-none select-none rounded-full text-[15px] font-semibold transition-colors disabled:opacity-50',
+              'h-9 min-w-0 flex-1 touch-none select-none rounded-full text-body font-semibold transition-colors disabled:opacity-50',
               recording ? 'bg-[#dfeafb] text-primary' : 'bg-muted text-foreground',
             )}
           >
@@ -397,14 +397,14 @@ export function ChatComposer({
                 }}
                 placeholder="说说您或家人的用药问题"
                 enterKeyHint="send"
-                className="h-full min-w-0 flex-1 bg-transparent px-1 text-[15px] text-foreground outline-none placeholder:text-faint"
+                className="h-full min-w-0 flex-1 bg-transparent px-1 text-body text-foreground outline-none placeholder:text-faint"
               />
             </form>
           ) : (
             <button
               {...holdToTalkProps}
               className={cn(
-                'h-9 min-w-0 flex-1 touch-none select-none rounded-full text-[15px] font-semibold transition-colors disabled:opacity-50',
+                'h-9 min-w-0 flex-1 touch-none select-none rounded-full text-body font-semibold transition-colors disabled:opacity-50',
                 recording ? 'bg-[#dfeafb] text-primary' : 'text-foreground',
               )}
             >

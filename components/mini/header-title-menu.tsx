@@ -33,7 +33,7 @@ export function HeaderTitleMenu() {
         onClick={() => setOpen((v) => !v)}
         className="flex h-8 items-center gap-0.5 rounded-full px-2 active:bg-white/70"
       >
-        <span className="text-[17px] font-semibold tracking-tight text-foreground">DRUGENE</span>
+        <span className="text-title font-semibold tracking-tight text-foreground">DRUGENE</span>
         <ChevronDown
           aria-hidden="true"
           className={cn('size-4 text-muted-foreground transition-transform', open && 'rotate-180')}
@@ -46,7 +46,7 @@ export function HeaderTitleMenu() {
           className="absolute left-1/2 top-full z-50 mt-1.5 w-48 -translate-x-1/2 rounded-2xl bg-white p-1.5 shadow-[0_12px_32px_#1e3a8a24] ring-1 ring-border"
         >
           <div className="flex h-11 items-center justify-between rounded-xl px-3">
-            <span id="speak-label" className="text-[14px] text-foreground">
+            <span id="speak-label" className="text-body text-foreground">
               语音播报
             </span>
             <button

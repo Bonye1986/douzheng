@@ -1147,6 +1147,7 @@ function Shell({ title, onBack, children }: { title: string; onBack: () => void;
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-title"
+      data-subpage
       className="absolute inset-0 z-20 flex flex-col bg-background motion-safe:animate-in motion-safe:slide-in-from-right"
     >
       <div className="shrink-0 bg-white">

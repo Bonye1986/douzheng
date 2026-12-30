@@ -34,6 +34,7 @@ export function TestDetailScreen({ service, cartCount, onBack, onAddToCart, onBu
       role="dialog"
       aria-modal="true"
       aria-labelledby="detail-title"
+      data-subpage
       className="absolute inset-0 z-10 flex flex-col bg-background motion-safe:animate-in motion-safe:slide-in-from-right"
     >
       <div className="shrink-0 bg-white">
@@ -83,16 +84,14 @@ export function TestDetailScreen({ service, cartCount, onBack, onAddToCart, onBu
                 <FlaskConical className="size-4 text-primary" aria-hidden="true" />
                 采样方式
               </p>
-              <dl className="mt-2 flex flex-col gap-2">
-                {samplingOptions.map(({ mode, label, samples }) => (
-                  <div key={mode} className="flex items-start gap-2.5 rounded-xl bg-background px-3 py-2.5">
-                    <dt className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-caption font-medium leading-[18px] text-primary">
-                      {label}
-                    </dt>
-                    <dd className="text-note leading-[22px] text-foreground">{samples}</dd>
-                  </div>
-                ))}
-              </dl>
+  <dl className="mt-2 flex flex-col gap-1.5">
+  {samplingOptions.map(({ mode, label, samples }) => (
+  <div key={mode} className="flex items-start gap-3">
+  <dt className="w-[72px] shrink-0 text-note leading-[22px] text-muted-foreground">{label}</dt>
+  <dd className="text-note leading-[22px] text-foreground">{samples}</dd>
+  </div>
+  ))}
+  </dl>
             </div>
           </section>
 
