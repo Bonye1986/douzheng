@@ -340,7 +340,7 @@ export function AiChatScreen({
   const welcome = embedded && !sharing && messages.length === 0
 
   const testeeChip = testee ? (
-    <span className="flex h-8 w-fit max-w-full items-center rounded-full bg-secondary text-note text-primary ring-1 ring-primary/20">
+    <span className="flex h-8 w-fit min-w-0 max-w-32 shrink items-center rounded-full bg-secondary text-note text-primary ring-1 ring-primary/20">
       <button
         type="button"
         onClick={() => setSheetOpen(true)}
@@ -380,7 +380,7 @@ export function AiChatScreen({
       onSend={ask}
       pinned={!!testee}
       accessory={
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5 p-px">
           {testeeChip}
           {modeChip}
         </div>
