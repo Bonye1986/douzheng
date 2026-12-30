@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Image from 'next/image'
-import { Plus, Search, ShoppingCart, X } from 'lucide-react'
+import { Plus, Search, X } from 'lucide-react'
 import { Capsule, StatusBar } from '@/components/mini/phone-frame'
 import { TestDetailScreen } from '@/components/mini/test-detail-screen'
 import { CartScreen, MAX_QTY, isOffShelf, type CartItem } from '@/components/mini/cart-screen'
@@ -263,14 +263,15 @@ export function CartButton({
         onClick={onClick}
         aria-label={count ? `购物车，已有 ${count} 件` : '购物车'}
         className={cn(
-          'relative flex h-9 shrink-0 items-center gap-1 rounded-full bg-secondary pl-2.5 pr-3 text-note font-medium text-primary transition-colors active:bg-primary/15',
+          'relative flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary ring-1 ring-primary/10 transition-transform active:scale-95',
           className,
         )}
       >
-        <ShoppingCart className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
-        <span aria-hidden="true">购物车</span>
+        <span className="flex size-10 items-center justify-center overflow-hidden rounded-full">
+          <CareBagIcon className="mt-1.5 size-9 max-w-none" />
+        </span>
         {count > 0 && (
-          <span className="absolute -right-1 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-tag font-medium tabular-nums text-white ring-2 ring-white">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-tag font-medium tabular-nums text-white ring-2 ring-white">
             {count > 99 ? '99+' : count}
           </span>
         )}
